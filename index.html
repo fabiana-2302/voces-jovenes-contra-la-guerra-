@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lo que no cabe en una mochila | Documental Interactivo</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Playfair Display (Editorial), Inter (UI/Datos), Caveat (Manuscrita infantil) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F4F1EA',
+            paperDark: '#E8E3D7',
+            slateDeep: '#2B2D2F',
+            slateCard: '#36393C',
+            ink: '#1E1E1E',
+            terracotta: '#D97736',
+            terracottaDark: '#B85E24',
+            sage: '#6B8E78',
+            ochre: '#E5A93C'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Textura sutil de papel envejecido */
+    body {
+      background-color: #F4F1EA;
+      color: #1E1E1E;
+      transition: background-color 1.1s cubic-bezier(0.22, 1, 0.36, 1), color 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-x: hidden;
+    }
+
+    body.theme-dark {
+      background-color: #2B2D2F;
+      color: #F4F1EA;
+    }
+
+    body.theme-warm {
+      background-color: #F7F2E7;
+      color: #1E1E1E;
+    }
+
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Animaciones suaves de aparición */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Avión de papel flotante */
+    @keyframes floatPlane {
+      0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+      50% { transform: translate(8px, -12px) rotate(2deg); }
+    }
+    .animate-plane {
+      animation: floatPlane 6s ease-in-out infinite;
+    }
+
+    /* Tarjetas giratorias 3D para Historias Humanas */
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Estilos específicos para el rompecabezas SVG (Juego 3) */
+    .puzzle-piece {
+      cursor: pointer;
+      transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: grayscale(100%) contrast(85%) brightness(92%);
+      opacity: 0.78;
+    }
+    .puzzle-piece:hover:not(.restored) {
+      opacity: 0.95;
+      filter: grayscale(60%) contrast(95%);
+    }
+    .puzzle-piece.restored {
+      filter: grayscale(0%) contrast(100%) brightness(100%);
+      opacity: 1;
+      transform: translate(0px, 0px) rotate(0deg) scale(1) !important;
+      cursor: default;
+    }
+
+    @keyframes popWord {
+      0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dream-label {
+      animation: popWord 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Scrollbar limpio para galería horizontal en móvil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- Capa sutil de grano de papel -->
+  <div class="paper-grain"></div>
+
+  <!-- Barra de progreso superior discreta -->
+  <div class="fixed top-0 left-0 w-full h-1 z-50 bg-black/5">
+    <div id="scroll-progress" class="h-full bg-terracotta transition-all duration-150" style="width: 0%"></div>
+  </div>
+
+  <!-- Control de Audio Flotante (Esquina superior derecha) -->
+  <header class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <button id="audio-toggle" aria-label="Alternar sonido ambiente" class="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/80 dark:bg-black/40 backdrop-blur-md border border-black/10 shadow-sm hover:shadow-md transition-all duration-300 text-xs font-medium tracking-wide text-ink">
+      <span id="audio-indicator" class="w-2.5 h-2.5 rounded-full bg-stone-400 transition-colors duration-300"></span>
+      <span id="audio-label">Sonido ambiente: OFF</span>
+      <svg id="audio-icon" class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path id="audio-waves" class="opacity-30 transition-opacity" stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- =====================================================================
+       SECCIÓN 1: HERO ("Cuando el juego se detiene")
+  ====================================================================== -->
+  <section id="hero" data-theme="light" class="relative min-h-screen flex flex-col justify-center items-center px-6 py-20 overflow-hidden">
+    
+    <!-- Ilustración poética de fondo (Avión de papel y trazos de tiza) que pierde saturación al hacer scroll -->
+    <div id="hero-illustration" class="absolute inset-0 pointer-events-none flex items-center justify-center transition-all duration-300">
+      <svg class="w-full max-w-4xl h-auto opacity-85" viewBox="0 0 900 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sol cálido dibujado a lápiz -->
+        <circle cx="710" cy="130" r="58" fill="#F3C677" fill-opacity="0.45"/>
+        <circle cx="710" cy="130" r="64" stroke="#D97736" stroke-width="1.5" stroke-dasharray="6 6" stroke-opacity="0.6"/>
+        
+        <!-- Rayuela (juego de tiza en el suelo) -->
+        <g stroke="#B8A99A" stroke-width="2" stroke-linecap="round" opacity="0.55" transform="translate(110, 350) rotate(-8)">
+          <rect x="0" y="0" width="44" height="44" rx="4"/>
+          <rect x="44" y="-22" width="44" height="44" rx="4"/>
+          <rect x="44" y="22" width="44" height="44" rx="4"/>
+          <rect x="88" y="0" width="44" height="44" rx="4"/>
+          <rect x="132" y="-22" width="44" height="44" rx="4"/>
+          <rect x="132" y="22" width="44" height="44" rx="4"/>
+          <path d="M176 0 A 22 22 0 0 1 176 44 Z"/>
+          <text x="16" y="28" fill="#9E8E7E" font-family="Caveat" font-size="22">1</text>
+          <text x="60" y="6" fill="#9E8E7E" font-family="Caveat" font-size="22">2</text>
+          <text x="60" y="50" fill="#9E8E7E" font-family="Caveat" font-size="22">3</text>
+          <text x="104" y="28" fill="#9E8E7E" font-family="Caveat" font-size="22">4</text>
+        </g>
+
+        <!-- Estela punteada del avión de papel -->
+        <path d="M140 270 C 260 330, 380 120, 560 190" stroke="#D97736" stroke-width="2" stroke-dasharray="7 9" stroke-linecap="round" opacity="0.65"/>
+
+        <!-- Avión de papel animado -->
+        <g class="animate-plane" transform="translate(555, 155)">
+          <path d="M0 32 L78 6 L44 52 L32 36 L0 32 Z" fill="#FFFDF9" stroke="#D97736" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M78 6 L32 36 L36 56 L44 52" fill="#E9DFD1" stroke="#D97736" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Silueta suave de colinas y hogar lejano -->
+        <path d="M0 490 Q 250 430 520 475 T 900 455 L 900 540 L 0 540 Z" fill="#E6DEC8" fill-opacity="0.5"/>
+      </svg>
+    </div>
+
+    <!-- Contenido principal del Hero -->
+    <div class="relative z-10 max-w-3xl mx-auto text-center space-y-6">
+      <p class="uppercase tracking-[0.22em] text-xs sm:text-sm font-semibold text-terracotta">
+        Cuando el juego se detiene
+      </p>
+      
+      <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-[1.12] text-ink">
+        Lo que no cabe en una mochila
+      </h1>
+      
+      <p class="font-serif italic text-lg sm:text-2xl text-ink/80 max-w-2xl mx-auto leading-relaxed">
+        Una experiencia interactiva sobre la infancia interrumpida por el desplazamiento.
+      </p>
+
+      <!-- Dato estadístico minimalista -->
+      <div class="pt-4 pb-2">
+        <div class="inline-block px-6 py-4 rounded-2xl bg-white/70 backdrop-blur-sm border border-stone-300/60 shadow-sm max-w-xl">
+          <p class="text-sm sm:text-base text-ink/90 leading-relaxed">
+            <span class="font-serif font-bold text-terracotta text-xl sm:text-2xl mr-1">Más de 47 millones</span>
+            de niños y niñas en el mundo han tenido que dejar sus hogares en busca de un lugar seguro.
+          </p>
+        </div>
+      </div>
+
+      <!-- Botón principal (CTA) -->
+      <div class="pt-4">
+        <a href="#juego-1" id="cta-start" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-medium text-base shadow-lg shadow-terracotta/25 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+          <span>Entrar en su historia</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECCIÓN 2: JUEGO INTERACTIVO 1 ("La Mochila de los 5 Minutos")
+  ====================================================================== -->
+  <section id="juego-1" data-theme="dark" class="min-h-screen py-20 px-4 sm:px-8 flex flex-col justify-center">
+    <div class="max-w-5xl mx-auto w-full reveal">
+      
+      <!-- Encabezado narrativo -->
+      <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+        <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Capítulo I · La partida repentina</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-semibold">La Mochila de los 5 Minutos</h2>
+        <p class="text-sm sm:text-base opacity-85 leading-relaxed">
+          Imagina que llaman a la puerta. Deben irse ahora mismo y no saben cuándo volverán. 
+          Solo tienes <strong class="text-terracotta font-semibold">30 segundos</strong> y espacio para <strong class="text-terracotta font-semibold">4 objetos</strong> en tu mochila. ¿Qué eliges llevar?
+        </p>
+      </div>
+
+      <!-- Pantalla previa para iniciar el reto cuando el usuario esté listo -->
+      <div id="g1-intro" class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto space-y-6 shadow-xl">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-terracotta/20 text-terracotta flex items-center justify-center">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+        </div>
+        <p class="font-serif italic text-lg opacity-90">
+          "En tu habitación están tus recuerdos, tus herramientas y lo que necesitas para el camino. El reloj empezará en cuanto abras la mochila."
+        </p>
+        <button id="g1-start-btn" class="px-8 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-medium transition-all shadow-lg hover:scale-[1.02]">
+          Empezar a empacar (30s)
+        </button>
+      </div>
+
+      <!-- Área activa del Juego 1 -->
+      <div id="g1-play" class="hidden space-y-6">
+        
+        <!-- Barra superior: Temporizador y Ranuras de la mochila -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          
+          <!-- Temporizador sutil -->
+          <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start">
+            <div class="flex items-center gap-2.5">
+              <div class="relative w-12 h-12 flex items-center justify-center">
+                <svg class="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+                  <circle id="g1-timer-ring" cx="18" cy="18" r="15.5" fill="none" stroke="#D97736" stroke-width="3" stroke-dasharray="97.4" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-1000 linear"/>
+                </svg>
+                <span id="g1-timer-text" class="absolute font-mono text-sm font-bold">30s</span>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-wider opacity-70">Tiempo restante</p>
+                <p id="g1-capacity-text" class="text-sm font-medium text-terracotta">0 / 4 objetos guardados</p>
+              </div>
+            </div>
+
+            <button id="g1-finish-btn" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium transition-colors shadow">
+              Salir ahora
+            </button>
+          </div>
+
+          <!-- 4 Espacios visuales de la mochila -->
+          <div id="g1-slots" class="grid grid-cols-4 gap-2.5 w-full md:w-auto">
+            <div class="slot-box h-14 sm:w-24 rounded-xl border border-dashed border-white/30 bg-black/20 flex items-center justify-center text-xs opacity-50">Vacío</div>
+            <div class="slot-box h-14 sm:w-24 rounded-xl border border-dashed border-white/30 bg-black/20 flex items-center justify-center text-xs opacity-50">Vacío</div>
+            <div class="slot-box h-14 sm:w-24 rounded-xl border border-dashed border-white/30 bg-black/20 flex items-center justify-center text-xs opacity-50">Vacío</div>
+            <div class="slot-box h-14 sm:w-24 rounded-xl border border-dashed border-white/30 bg-black/20 flex items-center justify-center text-xs opacity-50">Vacío</div>
+          </div>
+        </div>
+
+        <!-- Mensaje de aviso si intenta meter más de 4 -->
+        <p id="g1-feedback" class="text-center text-xs text-ochre h-4 font-medium transition-opacity opacity-0">
+          La mochila está llena. Saca un objeto si quieres cambiarlo.
+        </p>
+
+        <!-- Cuadrícula de 10 objetos en la habitación -->
+        <div id="g1-items-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+      </div>
+
+      <!-- Pantalla de Resultados del Juego 1 -->
+      <div id="g1-results" class="hidden bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-10 space-y-6 shadow-2xl">
+        <div class="border-b border-white/15 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-terracotta font-semibold">La puerta se cierra</span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-semibold mt-1">Lo que tuviste que dejar atrás</h3>
+          </div>
+          <div id="g1-packed-summary" class="text-xs opacity-80 bg-black/25 px-4 py-2.5 rounded-xl">
+            <!-- Resumen de lo que sí llevó -->
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base opacity-90 leading-relaxed">
+          Cuando una familia huye con prisa, cada elección implica una renuncia dolorosa. Estos son los <strong class="text-terracotta">6 objetos que se quedaron en la habitación</strong> y lo que representan en la vida real de millones de niños:
+        </p>
+
+        <!-- Lista de los 6 objetos no seleccionados con dato humanitario -->
+        <div id="g1-left-behind-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Generado dinámicamente -->
+        </div>
+
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-4">
+          <button id="g1-retry-btn" class="text-xs sm:text-sm underline opacity-75 hover:opacity-100 transition-opacity">
+            Volver a intentar la elección
+          </button>
+          <a href="#historias" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-medium text-sm sm:text-base shadow-lg transition-all">
+            <span>Continuar</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECCIÓN 3: HISTORIAS HUMANAS ("No son cifras, son nombres")
+  ====================================================================== -->
+  <section id="historias" data-theme="dark" class="py-24 px-4 sm:px-8 border-t border-white/10">
+    <div class="max-w-6xl mx-auto reveal">
+      <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+        <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Capítulo II · Voces de la infancia</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-semibold">No son cifras, son nombres</h2>
+        <p class="text-sm sm:text-base opacity-80">
+          Detrás de cada mochila hay una historia cotidiana interrumpida. Toca o pasa el cursor sobre cada diario para descubrir qué significaba ese objeto en su hogar.
+        </p>
+      </div>
+
+      <!-- Galería horizontal en móvil / Grid de 4 tarjetas en escritorio -->
+      <div class="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-6 overflow-x-auto pb-6 snap-x snap-mandatory no-scrollbar">
+        
+        <!-- Tarjeta 1: Amira -->
+        <div class="flip-card min-w-[280px] sm:min-w-[300px] md:min-w-0 h-[370px] snap-center cursor-pointer" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <!-- Frente -->
+            <div class="flip-card-front bg-[#F4F1EA] text-ink p-6 flex flex-col justify-between shadow-xl border border-stone-300">
+              <div class="flex items-center justify-between border-b border-stone-300 pb-3">
+                <span class="font-serif font-bold text-lg">Amira, 9 años</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta font-medium">Llave de latón</span>
+              </div>
+              <div class="my-auto text-center space-y-4 py-2">
+                <div class="w-16 h-16 mx-auto rounded-full bg-terracotta/15 text-terracotta flex items-center justify-center">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                  </svg>
+                </div>
+                <p class="font-serif italic text-base leading-relaxed text-ink/90">
+                  "La llevo colgada con un cordón debajo de la camiseta. Si la puerta ya no está, al menos la llave sigue conmigo."
+                </p>
+              </div>
+              <div class="text-center text-xs text-stone-500 flex items-center justify-center gap-1">
+                <span>Toca para leer su recuerdo</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </div>
+            </div>
+            <!-- Reverso -->
+            <div class="flip-card-back bg-terracotta text-white p-6 flex flex-col justify-between shadow-xl">
+              <span class="text-xs uppercase tracking-widest opacity-80">Antes de partir · Amira</span>
+              <p class="font-hand text-2xl leading-snug">
+                "Cada tarde al volver del colegio, yo era la encargada de abrir la puerta azul de nuestra casa. Mi abuela me esperaba dentro con pan recién hecho y té con menta."
+              </p>
+              <span class="text-xs opacity-85 border-t border-white/25 pt-3">Toca para volver</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Mateo -->
+        <div class="flip-card min-w-[280px] sm:min-w-[300px] md:min-w-0 h-[370px] snap-center cursor-pointer" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front bg-[#F4F1EA] text-ink p-6 flex flex-col justify-between shadow-xl border border-stone-300">
+              <div class="flex items-center justify-between border-b border-stone-300 pb-3">
+                <span class="font-serif font-bold text-lg">Mateo, 11 años</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta font-medium">Cuaderno azul</span>
+              </div>
+              <div class="my-auto text-center space-y-4 py-2">
+                <div class="w-16 h-16 mx-auto rounded-full bg-terracotta/15 text-terracotta flex items-center justify-center">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                </div>
+                <p class="font-serif italic text-base leading-relaxed text-ink/90">
+                  "Solo pude arrancar las últimas tres hojas donde mis compañeros escribieron sus nombres antes de despedirnos."
+                </p>
+              </div>
+              <div class="text-center text-xs text-stone-500 flex items-center justify-center gap-1">
+                <span>Toca para leer su recuerdo</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </div>
+            </div>
+            <div class="flip-card-back bg-terracotta text-white p-6 flex flex-col justify-between shadow-xl">
+              <span class="text-xs uppercase tracking-widest opacity-80">Antes de partir · Mateo</span>
+              <p class="font-hand text-2xl leading-snug">
+                "En ese cuaderno dibujaba mapas de estrellas y cohetes. Mi maestro decía que algún día construiría telescopios de verdad. Llevo ocho meses sin entrar a un aula."
+              </p>
+              <span class="text-xs opacity-85 border-t border-white/25 pt-3">Toca para volver</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Samir -->
+        <div class="flip-card min-w-[280px] sm:min-w-[300px] md:min-w-0 h-[370px] snap-center cursor-pointer" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front bg-[#F4F1EA] text-ink p-6 flex flex-col justify-between shadow-xl border border-stone-300">
+              <div class="flex items-center justify-between border-b border-stone-300 pb-3">
+                <span class="font-serif font-bold text-lg">Samir, 7 años</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta font-medium">Elefante de tela</span>
+              </div>
+              <div class="my-auto text-center space-y-4 py-2">
+                <div class="w-16 h-16 mx-auto rounded-full bg-terracotta/15 text-terracotta flex items-center justify-center">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </div>
+                <p class="font-serif italic text-base leading-relaxed text-ink/90">
+                  "Cuando dormimos en tiendas de campaña hace frío y todo suena distinto, pero si abrazo a Trompita siento que estoy en mi cama."
+                </p>
+              </div>
+              <div class="text-center text-xs text-stone-500 flex items-center justify-center gap-1">
+                <span>Toca para leer su recuerdo</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </div>
+            </div>
+            <div class="flip-card-back bg-terracotta text-white p-6 flex flex-col justify-between shadow-xl">
+              <span class="text-xs uppercase tracking-widest opacity-80">Antes de partir · Samir</span>
+              <p class="font-hand text-2xl leading-snug">
+                "Me lo cosió mi mamá con retazos de una camisa vieja de papá. Antes jugábamos a que el sofá era una selva y él era el guardián de nuestros juguetes."
+              </p>
+              <span class="text-xs opacity-85 border-t border-white/25 pt-3">Toca para volver</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: Elena -->
+        <div class="flip-card min-w-[280px] sm:min-w-[300px] md:min-w-0 h-[370px] snap-center cursor-pointer" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front bg-[#F4F1EA] text-ink p-6 flex flex-col justify-between shadow-xl border border-stone-300">
+              <div class="flex items-center justify-between border-b border-stone-300 pb-3">
+                <span class="font-serif font-bold text-lg">Elena, 10 años</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta font-medium">Lápices de colores</span>
+              </div>
+              <div class="my-auto text-center space-y-4 py-2">
+                <div class="w-16 h-16 mx-auto rounded-full bg-terracotta/15 text-terracotta flex items-center justify-center">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                  </svg>
+                </div>
+                <p class="font-serif italic text-base leading-relaxed text-ink/90">
+                  "El lápiz amarillo ya está muy chiquito, pero lo guardo para dibujar el sol sobre nuestro jardín cuando regresemos."
+                </p>
+              </div>
+              <div class="text-center text-xs text-stone-500 flex items-center justify-center gap-1">
+                <span>Toca para leer su recuerdo</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </div>
+            </div>
+            <div class="flip-card-back bg-terracotta text-white p-6 flex flex-col justify-between shadow-xl">
+              <span class="text-xs uppercase tracking-widest opacity-80">Antes de partir · Elena</span>
+              <p class="font-hand text-2xl leading-snug">
+                "Pegábamos mis dibujos en la puerta de la nevera. Había un limonero en el patio donde mi hermana y yo nos sentábamos a inventar cuentos después de comer."
+              </p>
+              <span class="text-xs opacity-85 border-t border-white/25 pt-3">Toca para volver</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECCIÓN 4: JUEGO INTERACTIVO 2 ("El Mapa Roto")
+  ====================================================================== -->
+  <section id="juego-2" data-theme="dark" class="min-h-screen py-20 px-4 sm:px-8 border-t border-white/10 flex flex-col justify-center">
+    <div class="max-w-4xl mx-auto w-full reveal">
+      
+      <div class="text-center max-w-2xl mx-auto mb-8 space-y-3">
+        <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Capítulo III · Caminos interrumpidos</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-semibold">El Mapa Roto</h2>
+        <p class="text-sm sm:text-base opacity-85 leading-relaxed">
+          Incluso en un nuevo destino, llegar a la escuela o a un lugar seguro no es sencillo. 
+          Guía los pasos desde el <strong>Refugio</strong> hasta la <strong>Escuela</strong>. Cuidado: algunos caminos están cortados y solo se descubren al acercarse.
+        </p>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-8 shadow-2xl max-w-2xl mx-auto">
+        
+        <!-- Barra de Horas del día / Energía -->
+        <div class="mb-6 space-y-2">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <span class="flex items-center gap-1.5 font-medium">
+              <svg class="w-4 h-4 text-ochre" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+              Horas del día / Energía restante
+            </span>
+            <span id="g2-energy-label" class="font-mono font-semibold text-ochre">100% · Mañana</span>
+          </div>
+          <div class="w-full h-3.5 bg-black/35 rounded-full overflow-hidden p-0.5">
+            <div id="g2-energy-bar" class="h-full rounded-full bg-gradient-to-r from-terracotta to-ochre transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <p id="g2-status-msg" class="text-xs text-ochre/90 h-4 text-center italic">
+            Usa las flechas del teclado o los botones inferiores para caminar.
+          </p>
+        </div>
+
+        <!-- Cuadrícula 6x6 -->
+        <div id="g2-grid" class="grid grid-cols-6 gap-1.5 sm:gap-2 aspect-square max-w-[360px] mx-auto bg-black/25 p-2.5 rounded-2xl border border-white/10">
+          <!-- Generado por JS -->
+        </div>
+
+        <!-- Controles direccionales táctiles / clic -->
+        <div id="g2-controls" class="mt-6 flex flex-col items-center gap-1.5 select-none">
+          <button data-dir="up" aria-label="Mover arriba" class="g2-dir-btn w-12 h-12 rounded-xl bg-white/15 hover:bg-terracotta active:scale-95 flex items-center justify-center transition-all shadow">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button data-dir="left" aria-label="Mover izquierda" class="g2-dir-btn w-12 h-12 rounded-xl bg-white/15 hover:bg-terracotta active:scale-95 flex items-center justify-center transition-all shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button data-dir="down" aria-label="Mover abajo" class="g2-dir-btn w-12 h-12 rounded-xl bg-white/15 hover:bg-terracotta active:scale-95 flex items-center justify-center transition-all shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button data-dir="right" aria-label="Mover derecha" class="g2-dir-btn w-12 h-12 rounded-xl bg-white/15 hover:bg-terracotta active:scale-95 flex items-center justify-center transition-all shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Resultado al llegar a la escuela -->
+        <div id="g2-result" class="hidden mt-6 p-6 rounded-2xl bg-black/40 border border-terracotta/50 text-center space-y-4">
+          <p class="font-serif italic text-lg sm:text-xl text-[#F4F1EA] leading-relaxed">
+            "Llegaste, pero el día terminó. Cuando buscar un camino seguro ocupa todas las horas, no queda tiempo para jugar ni aprender."
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <button id="g2-reset-btn" class="text-xs underline opacity-75 hover:opacity-100">Recorrer de nuevo</button>
+            <a href="#juego-3" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium shadow-lg transition-all">
+              <span>Continuar hacia la reconstrucción</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECCIÓN 5: JUEGO INTERACTIVO 3 ("Reconstruir el Dibujo")
+  ====================================================================== -->
+  <section id="juego-3" data-theme="warm" class="min-h-screen py-24 px-4 sm:px-8 flex flex-col justify-center">
+    <div class="max-w-4xl mx-auto w-full reveal">
+      
+      <div class="text-center max-w-2xl mx-auto mb-8 space-y-3">
+        <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Capítulo IV · La memoria y el futuro</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-ink">Reconstruir el Dibujo</h2>
+        <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
+          A pesar de todo, los niños nunca dejan de imaginar un mañana. 
+          Haz clic en cada una de las <strong>8 piezas grises</strong> del dibujo para devolverles su lugar y sus colores.
+        </p>
+      </div>
+
+      <!-- Contenedor del Lienzo Interactivo -->
+      <div class="bg-white/80 backdrop-blur-sm border border-stone-300/80 rounded-3xl p-4 sm:p-8 shadow-xl relative">
+        
+        <div class="flex justify-between items-center mb-4 text-xs sm:text-sm font-medium text-ink/70">
+          <span>Piezas restauradas: <strong id="g3-count" class="text-terracotta">0 / 8</strong></span>
+          <span class="font-hand text-lg text-terracotta">Toca cada fragmento para sanar el dibujo</span>
+        </div>
+
+        <!-- Ilustración SVG de dibujo infantil dividida en 8 piezas interactivas -->
+        <div class="relative w-full max-w-2xl mx-auto rounded-2xl overflow-hidden bg-[#FAF6EE] border border-stone-200 shadow-inner">
+          <svg id="g3-svg" viewBox="0 0 800 500" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+            
+            <!-- Fondo de cielo suave -->
+            <rect width="800" height="500" fill="#FAF6EE"/>
+
+            <!-- PIEZA 1: El Sol cálido ("Paz") -->
+            <g class="puzzle-piece" data-index="0" data-word="Paz" data-x="110" data-y="85" style="transform: translate(-18px, -14px) rotate(-8deg);">
+              <circle cx="110" cy="95" r="46" fill="#F2B84B"/>
+              <g stroke="#E08E35" stroke-width="4" stroke-linecap="round">
+                <line x1="110" y1="28" x2="110" y2="40"/>
+                <line x1="110" y1="150" x2="110" y2="162"/>
+                <line x1="43" y1="95" x2="55" y2="95"/>
+                <line x1="165" y1="95" x2="177" y2="95"/>
+                <line x1="63" y1="48" x2="72" y2="57"/>
+                <line x1="148" y1="133" x2="157" y2="142"/>
+                <line x1="157" y1="48" x2="148" y2="57"/>
+                <line x1="72" y1="133" x2="63" y2="142"/>
+              </g>
+            </g>
+
+            <!-- PIEZA 2: Nubes y pájaros ("Jugar sin miedo") -->
+            <g class="puzzle-piece" data-index="1" data-word="Jugar sin miedo" data-x="620" data-y="75" style="transform: translate(16px, -12px) rotate(6deg);">
+              <path d="M560 110 C560 92, 585 85, 598 98 C610 80, 642 84, 646 105 C662 106, 668 128, 650 132 L565 132 C550 132, 548 113, 560 110 Z" fill="#BCE0EA"/>
+              <path d="M470 72 Q480 62 490 72 Q500 62 510 72" fill="none" stroke="#6B8E78" stroke-width="3" stroke-linecap="round"/>
+              <path d="M515 52 Q522 45 529 52 Q536 45 543 52" fill="none" stroke="#6B8E78" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- PIEZA 3: Prado y colinas verdes ("Futuro") -->
+            <g class="puzzle-piece" data-index="2" data-word="Futuro" data-x="400" data-y="435" style="transform: translate(0px, 16px) rotate(-2deg);">
+              <path d="M0 375 Q220 335 450 370 T800 355 L800 500 L0 500 Z" fill="#8FB382"/>
+              <path d="M0 415 Q300 385 600 415 T800 405 L800 500 L0 500 Z" fill="#6B8E78"/>
+            </g>
+
+            <!-- PIEZA 4: Tejado de terracota ("Volver a casa") -->
+            <g class="puzzle-piece" data-index="3" data-word="Volver a casa" data-x="255" data-y="185" style="transform: translate(-15px, -18px) rotate(-5deg);">
+              <polygon points="150,245 255,155 360,245" fill="#D97736" stroke="#A6521E" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="295" y="168" width="22" height="42" fill="#B85E24" rx="2"/>
+            </g>
+
+            <!-- PIEZA 5: Paredes, puerta y ventana de la casa ("Mi familia") -->
+            <g class="puzzle-piece" data-index="4" data-word="Mi familia" data-x="255" data-y="310" style="transform: translate(-14px, 12px) rotate(4deg);">
+              <rect x="170" y="245" width="170" height="135" fill="#F6E6C9" stroke="#C8A97E" stroke-width="3" rx="4"/>
+              <rect x="232" y="302" width="46" height="78" fill="#D97736" rx="4"/>
+              <circle cx="268" cy="342" r="4" fill="#FAF6EE"/>
+              <rect x="190" y="268" width="32" height="32" fill="#9ED2E6" stroke="#A6521E" stroke-width="2.5" rx="3"/>
+              <line x1="206" y1="268" x2="206" y2="300" stroke="#A6521E" stroke-width="2"/>
+              <line x1="190" y1="284" x2="222" y2="284" stroke="#A6521E" stroke-width="2"/>
+            </g>
+
+            <!-- PIEZA 6: Árbol frondoso ("Estudiar") -->
+            <g class="puzzle-piece" data-index="5" data-word="Estudiar" data-x="675" data-y="265" style="transform: translate(18px, -10px) rotate(7deg);">
+              <rect x="662" y="285" width="24" height="95" fill="#8D6346" rx="4"/>
+              <circle cx="674" cy="242" r="52" fill="#6B8E78"/>
+              <circle cx="642" cy="262" r="34" fill="#7FA38B"/>
+              <circle cx="705" cy="260" r="36" fill="#5B7E68"/>
+              <circle cx="655" cy="230" r="6" fill="#D97736"/>
+              <circle cx="692" cy="245" r="6" fill="#D97736"/>
+            </g>
+
+            <!-- PIEZA 7: Niña con trenzas ("Ser doctora") -->
+            <g class="puzzle-piece" data-index="6" data-word="Ser doctora" data-x="445" data-y="310" style="transform: translate(10px, 14px) rotate(-6deg);">
+              <!-- Cabeza y cabello -->
+              <circle cx="445" cy="272" r="20" fill="#F2C6A0"/>
+              <path d="M425 268 C425 248, 465 248, 465 268" fill="#4A3525"/>
+              <circle cx="422" cy="272" r="7" fill="#4A3525"/>
+              <circle cx="468" cy="272" r="7" fill="#4A3525"/>
+              <!-- Vestido terracota -->
+              <polygon points="445,292 422,352 468,352" fill="#D97736"/>
+              <!-- Brazos y piernas -->
+              <line x1="432" y1="312" x2="408" y2="328" stroke="#F2C6A0" stroke-width="5" stroke-linecap="round"/>
+              <line x1="458" y1="312" x2="485" y2="325" stroke="#F2C6A0" stroke-width="5" stroke-linecap="round"/>
+              <line x1="436" y1="352" x2="436" y2="382" stroke="#4A3525" stroke-width="5" stroke-linecap="round"/>
+              <line x1="454" y1="352" x2="454" y2="382" stroke="#4A3525" stroke-width="5" stroke-linecap="round"/>
+            </g>
+
+            <!-- PIEZA 8: Niño tomado de su mano ("Mis amigos") -->
+            <g class="puzzle-piece" data-index="7" data-word="Mis amigos" data-x="530" data-y="310" style="transform: translate(16px, 12px) rotate(5deg);">
+              <circle cx="525" cy="274" r="20" fill="#E3AE84"/>
+              <path d="M505 268 C507 250, 543 250, 545 268 Z" fill="#2B2D2F"/>
+              <!-- Camiseta ocre/verde -->
+              <rect x="508" y="294" width="34" height="44" rx="6" fill="#E5A93C"/>
+              <!-- Brazos (uno enlaza con la niña) -->
+              <line x1="508" y1="312" x2="485" y2="325" stroke="#E3AE84" stroke-width="5" stroke-linecap="round"/>
+              <line x1="542" y1="312" x2="566" y2="326" stroke="#E3AE84" stroke-width="5" stroke-linecap="round"/>
+              <!-- Piernas -->
+              <line x1="517" y1="338" x2="517" y2="382" stroke="#3B5266" stroke-width="6" stroke-linecap="round"/>
+              <line x1="533" y1="338" x2="533" y2="382" stroke="#3B5266" stroke-width="6" stroke-linecap="round"/>
+            </g>
+
+            <!-- Capa para palabras manuscritas flotantes -->
+            <g id="g3-words-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Mensaje esperanzador al completar las 8 piezas -->
+        <div id="g3-complete-msg" class="hidden mt-8 p-6 sm:p-8 rounded-2xl bg-terracotta/10 border border-terracotta/30 text-center space-y-4">
+          <p class="font-hand text-3xl sm:text-4xl text-terracotta font-bold">
+            "La infancia no se borra, solo espera un lugar seguro para volver a florecer."
+          </p>
+          <p class="text-sm sm:text-base text-ink/85 max-w-xl mx-auto">
+            Con apoyo, educación y empatía, los sueños que no cabían en una mochila pueden volver a dibujarse a todo color.
+          </p>
+          <div class="pt-2">
+            <a href="#accion" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-medium text-sm sm:text-base shadow-lg transition-all">
+              <span>Dejar un deseo en el Muro de la Esperanza</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECCIÓN 6: CIERRE Y ACCIÓN ("De la reflexión a la acción")
+  ====================================================================== -->
+  <section id="accion" data-theme="warm" class="py-24 px-4 sm:px-8 border-t border-stone-300/70">
+    <div class="max-w-5xl mx-auto space-y-20 reveal">
+      
+      <!-- Subsección A: Muro de la Esperanza Interactivo -->
+      <div class="space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Capítulo V · Comunidad</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-ink">De la reflexión a la acción</h2>
+          <p class="text-sm sm:text-base text-ink/80">
+            Escribe un mensaje de aliento o un deseo para los niños y niñas que hoy empiezan de nuevo lejos de su hogar. Tu mensaje se transformará en una grulla de papel en este muro.
+          </p>
+        </div>
+
+        <!-- Formulario para enviar deseo -->
+        <form id="hope-form" class="max-w-xl mx-auto bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-stone-200 space-y-3">
+          <textarea id="hope-input" rows="2" maxlength="160" required placeholder="Escribe aquí tu deseo para la infancia (ej. Que nunca les falte un cuaderno donde dibujar sus sueños)..." class="w-full resize-none border-0 focus:ring-0 text-sm sm:text-base text-ink placeholder:text-stone-400 bg-transparent outline-none"></textarea>
+          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+            <input id="hope-author" type="text" maxlength="30" placeholder="Tu nombre o ciudad (opcional)" class="text-xs sm:text-sm text-ink/80 placeholder:text-stone-400 bg-transparent outline-none w-1/2">
+            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-medium transition-all shadow">
+              <span>Enviar grulla</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Cuadrícula del Muro de la Esperanza -->
+        <div id="hope-wall" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Precargado con 6 mensajes inspiradores mediante JS -->
+        </div>
+      </div>
+
+      <!-- Subsección B: Enlaces de Acción Real -->
+      <div class="space-y-8 pt-6">
+        <div class="text-center max-w-xl mx-auto space-y-2">
+          <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-ink">Organizaciones que acompañan sus pasos</h3>
+          <p class="text-xs sm:text-sm text-ink/75">
+            Conoce, difunde o apoya el trabajo humanitario que protege la educación, la salud y el bienestar emocional de la infancia desplazada.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- ACNUR -->
+          <a href="https://www.acnur.org" target="_blank" rel="noopener noreferrer" class="group bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:border-terracotta/50 transition-all flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-bold tracking-wider uppercase text-terracotta">ACNUR / UNHCR</span>
+              <h4 class="font-serif text-lg font-semibold text-ink group-hover:text-terracotta transition-colors">Agencia de la ONU para los Refugiados</h4>
+              <p class="text-xs text-ink/75 leading-relaxed">
+                Brinda refugio de emergencia, agua potable, protección legal y acceso escolar a familias desplazadas en todo el mundo.
+              </p>
+            </div>
+            <span class="text-xs font-medium text-terracotta inline-flex items-center gap-1">
+              Visitar sitio oficial
+              <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </span>
+          </a>
+
+          <!-- UNICEF -->
+          <a href="https://www.unicef.org/es" target="_blank" rel="noopener noreferrer" class="group bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:border-terracotta/50 transition-all flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-bold tracking-wider uppercase text-terracotta">UNICEF</span>
+              <h4 class="font-serif text-lg font-semibold text-ink group-hover:text-terracotta transition-colors">Fondo de las Naciones Unidas para la Infancia</h4>
+              <p class="text-xs text-ink/75 leading-relaxed">
+                Crea espacios amigos de la infancia, distribuye mochilas escolares de emergencia y garantiza vacunación y nutrición infantil.
+              </p>
+            </div>
+            <span class="text-xs font-medium text-terracotta inline-flex items-center gap-1">
+              Visitar sitio oficial
+              <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </span>
+          </a>
+
+          <!-- Save the Children -->
+          <a href="https://www.savethechildren.es" target="_blank" rel="noopener noreferrer" class="group bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:border-terracotta/50 transition-all flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-bold tracking-wider uppercase text-terracotta">Save the Children</span>
+              <h4 class="font-serif text-lg font-semibold text-ink group-hover:text-terracotta transition-colors">Defensa de los derechos de la niñez</h4>
+              <p class="text-xs text-ink/75 leading-relaxed">
+                Trabaja en zonas de crisis para asegurar la continuidad educativa, apoyo psicológico y reunificación familiar.
+              </p>
+            </div>
+            <span class="text-xs font-medium text-terracotta inline-flex items-center gap-1">
+              Visitar sitio oficial
+              <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </span>
+          </a>
+
+          <!-- War Child -->
+          <a href="https://www.warchild.net" target="_blank" rel="noopener noreferrer" class="group bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:border-terracotta/50 transition-all flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-bold tracking-wider uppercase text-terracotta">War Child</span>
+              <h4 class="font-serif text-lg font-semibold text-ink group-hover:text-terracotta transition-colors">Sanación a través del arte y el juego</h4>
+              <p class="text-xs text-ink/75 leading-relaxed">
+                Especializados en acompañamiento psicosocial, música, dibujo y espacios seguros para niños afectados por conflictos.
+              </p>
+            </div>
+            <span class="text-xs font-medium text-terracotta inline-flex items-center gap-1">
+              Visitar sitio oficial
+              <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Pie de página: Sobre este proyecto -->
+      <footer class="pt-12 border-t border-stone-300/80 text-center max-w-2xl mx-auto space-y-4">
+        <p class="font-serif font-semibold text-base text-ink">Sobre este proyecto</p>
+        <p class="text-xs sm:text-sm text-ink/75 leading-relaxed">
+          <em>"Lo que no cabe en una mochila"</em> es una pieza educativa de narrativa interactiva creada con fines de sensibilización humanitaria. Los testimonios y datos reflejan las experiencias reales documentadas por organismos internacionales de protección a la infancia, presentados desde el respeto, la dignidad y la esperanza.
+        </p>
+        <p class="text-xs text-stone-500 pt-2">
+          Hecho con empatía para recordar que cada niño merece un lugar seguro donde crecer.
+        </p>
+      </footer>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       LÓGICA INTERACTIVA (Audio Web API, Scrollytelling y 3 Minijuegos)
+  ====================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      /* -------------------------------------------------------------------
+         1. SISTEMA DE AUDIO GENERATIVO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+      -------------------------------------------------------------------- */
+      class AmbientSoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.isPlaying = false;
+          this.masterGain = null;
+          this.chimeInterval = null;
+        }
+
+        init() {
+          if (this.ctx) return;
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          this.masterGain.connect(this.ctx.destination);
+
+          // 1. Brisa suave (Ruido rosa filtrado)
+          const bufferSize = 2 * this.ctx.sampleRate;
+          const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+            output[i] *= 0.04;
+            b6 = white * 0.115926;
+          }
+
+          const whiteNoise = this.ctx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          whiteNoise.loop = true;
+
+          const breezeFilter = this.ctx.createBiquadFilter();
+          breezeFilter.type = 'lowpass';
+          breezeFilter.frequency.setValueAtTime(340, this.ctx.currentTime);
+
+          const breezeGain = this.ctx.createGain();
+          breezeGain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+
+          whiteNoise.connect(breezeFilter);
+          breezeFilter.connect(breezeGain);
+          breezeGain.connect(this.masterGain);
+          whiteNoise.start(0);
+
+          // 2. Acorde cálido de fondo (Pad armónico muy suave)
+          const freqs = [174.61, 220.00, 261.63]; // Fa mayor cálido (F3, A3, C4)
+          freqs.forEach(freq => {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+            const oscGain = this.ctx.createGain();
+            oscGain.gain.setValueAtTime(0.035, this.ctx.currentTime);
+
+            osc.connect(oscGain);
+            oscGain.connect(this.masterGain);
+            osc.start();
+          });
+
+          // 3. Campanillas suaves periódicas (escala pentatónica)
+          const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.00];
+          this.chimeInterval = setInterval(() => {
+            if (!this.isPlaying) return;
+            const note = chimeNotes[Math.floor(Math.random() * chimeNotes.length)];
+            this.playChime(note, 0.045);
+          }, 4200);
+        }
+
+        playChime(freq = 659.25, volume = 0.07) {
+          if (!this.ctx || !this.isPlaying) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 2.9);
+        }
+
+        toggle() {
+          if (!this.ctx) this.init();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          this.isPlaying = !this.isPlaying;
+          const now = this.ctx.currentTime;
+
+          if (this.isPlaying) {
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.exponentialRampToValueAtTime(0.75, now + 1.2);
+            this.playChime(523.25, 0.06);
+          } else {
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+          }
+          return this.isPlaying;
+        }
+      }
+
+      const soundEngine = new AmbientSoundEngine();
+      const audioBtn = document.getElementById('audio-toggle');
+      const audioLabel = document.getElementById('audio-label');
+      const audioIndicator = document.getElementById('audio-indicator');
+      const audioWaves = document.getElementById('audio-waves');
+
+      audioBtn.addEventListener('click', () => {
+        const active = soundEngine.toggle();
+        audioLabel.textContent = active ? 'Sonido ambiente: ON' : 'Sonido ambiente: OFF';
+        audioIndicator.className = active
+          ? 'w-2.5 h-2.5 rounded-full bg-terracotta animate-pulse'
+          : 'w-2.5 h-2.5 rounded-full bg-stone-400';
+        audioWaves.style.opacity = active ? '1' : '0.3';
+      });
+
+
+      /* -------------------------------------------------------------------
+         2. SCROLLYTELLING: TRANSICIÓN DE TEMA, DESATURACIÓN HERO Y REVEALS
+      -------------------------------------------------------------------- */
+      const heroIllustration = document.getElementById('hero-illustration');
+      const scrollProgress = document.getElementById('scroll-progress');
+      const sections = document.querySelectorAll('section[data-theme]');
+      const reveals = document.querySelectorAll('.reveal');
+
+      // Desaturación gradual del Hero al hacer scroll y barra de progreso
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        const heroHeight = document.getElementById('hero').offsetHeight;
+        const ratio = Math.min(scrollY / (heroHeight * 0.75), 1);
+
+        if (heroIllustration) {
+          heroIllustration.style.filter = `grayscale(${ratio * 100}%) opacity(${1 - ratio * 0.45})`;
+          heroIllustration.style.transform = `translateY(${scrollY * 0.15}px)`;
+        }
+
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+        scrollProgress.style.width = `${progress}%`;
+      }, { passive: true });
+
+      // Observador de secciones para cambiar paleta de colores (#F4F1EA -> #2B2D2F -> #F7F2E7)
+      const themeObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const theme = entry.target.getAttribute('data-theme');
+            document.body.classList.remove('theme-dark', 'theme-warm');
+            if (theme === 'dark') {
+              document.body.classList.add('theme-dark');
+              audioBtn.classList.remove('bg-white/80', 'text-ink');
+              audioBtn.classList.add('bg-slateCard/90', 'text-[#F4F1EA]', 'border-white/15');
+            } else if (theme === 'warm') {
+              document.body.classList.add('theme-warm');
+              audioBtn.classList.add('bg-white/80', 'text-ink');
+              audioBtn.classList.remove('bg-slateCard/90', 'text-[#F4F1EA]', 'border-white/15');
+            } else {
+              audioBtn.classList.add('bg-white/80', 'text-ink');
+              audioBtn.classList.remove('bg-slateCard/90', 'text-[#F4F1EA]', 'border-white/15');
+            }
+          }
+        });
+      }, { threshold: 0.32 });
+
+      sections.forEach(sec => themeObserver.observe(sec));
+
+      // Observador de aparición suave para bloques
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.12 });
+
+      reveals.forEach(el => revealObserver.observe(el));
+
+
+      /* -------------------------------------------------------------------
+         3. JUEGO 1: "LA MOCHILA DE LOS 5 MINUTOS"
+      -------------------------------------------------------------------- */
+      const backpackItems = [
+        {
+          id: 'peluche',
+          name: 'Peluche',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
+          fact: 'Dejaste tu peluche: los objetos de apego ayudan a los niños a procesar el miedo y conciliar el sueño en refugios desconocidos.'
+        },
+        {
+          id: 'agua',
+          name: 'Botella de agua',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m-2 0h4l1 4v10a2 2 0 01-2 2h-2a2 2 0 01-2-2V9l1-4z"/></svg>`,
+          fact: 'Dejaste el agua: durante los trayectos de desplazamiento, millones de familias caminan días sin acceso seguro a agua potable.'
+        },
+        {
+          id: 'cuaderno',
+          name: 'Cuaderno escolar',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
+          fact: 'Dejaste tu cuaderno: casi la mitad de los niños refugiados en edad escolar en el mundo pierden meses o años enteros de educación.'
+        },
+        {
+          id: 'botiquin',
+          name: 'Botiquín',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M12 13v4m-2-2h4"/></svg>`,
+          fact: 'Dejaste el botiquín: el desplazamiento interrumpe tratamientos médicos básicos y aumenta la vulnerabilidad ante enfermedades.'
+        },
+        {
+          id: 'foto',
+          name: 'Foto familiar',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+          fact: 'Dejaste la foto familiar: para los niños pequeños, conservar rostros queridos es vital para mantener su identidad y raíces.'
+        },
+        {
+          id: 'dibujos',
+          name: 'Tus dibujos',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`,
+          fact: 'Dejaste tus dibujos: el arte y el juego son el lenguaje principal con el que los niños expresan lo que aún no saben poner en palabras.'
+        },
+        {
+          id: 'linterna',
+          name: 'Linterna',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>`,
+          fact: 'Dejaste la linterna: muchos desplazamientos ocurren de noche o en campamentos sin electricidad donde la oscuridad multiplica los riesgos.'
+        },
+        {
+          id: 'manta',
+          name: 'Manta',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>`,
+          fact: 'Dejaste la manta: dormir a la intemperie o en albergues improvisados expone a los niños a bajas temperaturas.'
+        },
+        {
+          id: 'cuentos',
+          name: 'Libro de cuentos',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>`,
+          fact: 'Dejaste tu libro de cuentos: las historias compartidas antes de dormir representan la rutina y la calma que el conflicto interrumpe.'
+        },
+        {
+          id: 'llaves',
+          name: 'Llaves de casa',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>`,
+          fact: 'Dejaste las llaves de casa: miles de familias desplazadas conservan sus llaves durante décadas como símbolo de esperanza de regreso.'
+        }
+      ];
+
+      let selectedIds = [];
+      let g1Timer = null;
+      let g1SecondsLeft = 30;
+
+      const g1Intro = document.getElementById('g1-intro');
+      const g1Play = document.getElementById('g1-play');
+      const g1Results = document.getElementById('g1-results');
+      const g1Grid = document.getElementById('g1-items-grid');
+      const g1Slots = document.getElementById('g1-slots');
+      const g1TimerText = document.getElementById('g1-timer-text');
+      const g1TimerRing = document.getElementById('g1-timer-ring');
+      const g1CapacityText = document.getElementById('g1-capacity-text');
+      const g1Feedback = document.getElementById('g1-feedback');
+
+      function renderGame1Items() {
+        g1Grid.innerHTML = '';
+        backpackItems.forEach(item => {
+          const isSelected = selectedIds.includes(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-4 rounded-2xl border text-center flex flex-col items-center justify-center gap-2.5 transition-all duration-200 ${
+            isSelected
+              ? 'bg-terracotta text-white border-terracotta shadow-lg scale-[1.02]'
+              : 'bg-white/5 hover:bg-white/15 border-white/15 text-[#F4F1EA]'
+          }`;
+          btn.innerHTML = `
+            <div class="${isSelected ? 'text-white' : 'text-terracotta'} transition-colors">${item.icon}</div>
+            <span class="text-xs sm:text-sm font-medium">${item.name}</span>
+            <span class="text-[11px] opacity-75">${isSelected ? 'En la mochila ✓' : 'Guardar'}</span>
+          `;
+          btn.addEventListener('click', () => toggleItem(item.id));
+          g1Grid.appendChild(btn);
+        });
+      }
+
+      function renderGame1Slots() {
+        g1CapacityText.textContent = `${selectedIds.length} / 4 objetos guardados`;
+        const slotBoxes = g1Slots.querySelectorAll('.slot-box');
+        slotBoxes.forEach((box, idx) => {
+          const itemId = selectedIds[idx];
+          if (itemId) {
+            const item = backpackItems.find(i => i.id === itemId);
+            box.className = 'slot-box h-14 sm:w-24 px-2 rounded-xl border border-terracotta bg-terracotta/25 text-white flex items-center justify-center text-xs font-medium text-center leading-tight transition-all';
+            box.textContent = item.name;
+          } else {
+            box.className = 'slot-box h-14 sm:w-24 rounded-xl border border-dashed border-white/30 bg-black/20 flex items-center justify-center text-xs opacity-50';
+            box.textContent = 'Vacío';
+          }
+        });
+      }
+
+      function toggleItem(id) {
+        if (selectedIds.includes(id)) {
+          selectedIds = selectedIds.filter(item => item !== id);
+          g1Feedback.style.opacity = '0';
+        } else {
+          if (selectedIds.length >= 4) {
+            g1Feedback.style.opacity = '1';
+            setTimeout(() => { g1Feedback.style.opacity = '0'; }, 2400);
+            return;
+          }
+          selectedIds.push(id);
+          soundEngine.playChime(587.33, 0.04);
+        }
+        renderGame1Items();
+        renderGame1Slots();
+      }
+
+      function startGame1() {
+        selectedIds = [];
+        g1SecondsLeft = 30;
+        g1Intro.classList.add('hidden');
+        g1Results.classList.add('hidden');
+        g1Play.classList.remove('hidden');
+
+        renderGame1Items();
+        renderGame1Slots();
+        updateTimerUI();
+
+        clearInterval(g1Timer);
+        g1Timer = setInterval(() => {
+          g1SecondsLeft--;
+          updateTimerUI();
+          if (g1SecondsLeft <= 0) {
+            finishGame1();
+          }
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        g1TimerText.textContent = `${g1SecondsLeft}s`;
+        const circumference = 97.4;
+        const offset = circumference - (g1SecondsLeft / 30) * circumference;
+        g1TimerRing.style.strokeDashoffset = offset;
+      }
+
+      function finishGame1() {
+        clearInterval(g1Timer);
+        g1Play.classList.add('hidden');
+        g1Results.classList.remove('hidden');
+
+        const packedNames = selectedIds.map(id => backpackItems.find(i => i.id === id).name);
+        document.getElementById('g1-packed-summary').innerHTML = packedNames.length > 0
+          ? `<strong>Llevaste contigo:</strong> ${packedNames.join(', ')}`
+          : `<strong>Saliste con la mochila vacía.</strong>`;
+
+        const leftBehind = backpackItems.filter(item => !selectedIds.includes(item.id));
+        const listEl = document.getElementById('g1-left-behind-list');
+        listEl.innerHTML = '';
+
+        leftBehind.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl bg-black/25 border border-white/10 flex items-start gap-3.5';
+          card.innerHTML = `
+            <div class="text-terracotta shrink-0 mt-0.5">${item.icon}</div>
+            <p class="text-xs sm:text-sm opacity-90 leading-relaxed">${item.fact}</p>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      document.getElementById('g1-start-btn').addEventListener('click', startGame1);
+      document.getElementById('g1-finish-btn').addEventListener('click', finishGame1);
+      document.getElementById('g1-retry-btn').addEventListener('click', startGame1);
+
+
+      /* -------------------------------------------------------------------
+         4. JUEGO 2: "EL MAPA ROTO" (CUADRÍCULA 6x6 CON OBSTÁCULOS OCULTOS)
+      -------------------------------------------------------------------- */
+      const gridSize = 6;
+      // Posición inicial (0,0) = Refugio/Casa; Meta (5,5) = Escuela
+      let playerPos = { r: 0, c: 0 };
+      let energy = 100;
+      let game2Finished = false;
+
+      // Obstáculos ocultos que obligan a dar rodeos (siempre dejando camino posible)
+      const initialObstacles = [
+        { r: 0, c: 1, revealed: false, label: 'Calle bloqueada' },
+        { r: 1, c: 1, revealed: false, label: 'Puente cerrado' },
+        { r: 2, c: 3, revealed: false, label: 'Desvío obligado' },
+        { r: 3, c: 2, revealed: false, label: 'Paso cortado' },
+        { r: 3, c: 3, revealed: false, label: 'Zona inundada' },
+        { r: 4, c: 4, revealed: false, label: 'Camino cerrado' },
+        { r: 1, c: 4, revealed: false, label: 'Control cerrado' }
+      ];
+      let obstacles = JSON.parse(JSON.stringify(initialObstacles));
+      let visitedCells = new Set(['0,0']);
+
+      const g2Grid = document.getElementById('g2-grid');
+      const g2EnergyBar = document.getElementById('g2-energy-bar');
+      const g2EnergyLabel = document.getElementById('g2-energy-label');
+      const g2StatusMsg = document.getElementById('g2-status-msg');
+      const g2Result = document.getElementById('g2-result');
+      const g2Controls = document.getElementById('g2-controls');
+
+      function renderGame2() {
+        g2Grid.innerHTML = '';
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const cell = document.createElement('div');
+            const isPlayer = playerPos.r === r && playerPos.c === c;
+            const isHome = r === 0 && c === 0;
+            const isSchool = r === 5 && c === 5;
+            const obs = obstacles.find(o => o.r === r && o.c === c);
+            const isVisited = visitedCells.has(`${r},${c}`);
+
+            let baseClass = 'rounded-xl flex flex-col items-center justify-center text-[10px] font-medium transition-all duration-200 border ';
+
+            if (isPlayer) {
+              baseClass += 'bg-terracotta text-white border-white shadow-lg scale-105 z-10';
+            } else if (isSchool) {
+              baseClass += 'bg-sage/30 border-sage text-white';
+            } else if (isHome) {
+              baseClass += 'bg-white/15 border-white/30 text-white';
+            } else if (obs && obs.revealed) {
+              baseClass += 'bg-red-900/40 border-red-400/50 text-red-200';
+            } else if (isVisited) {
+              baseClass += 'bg-terracotta/20 border-terracotta/30 text-white/70';
+            } else {
+              baseClass += 'bg-white/5 border-white/10 text-white/40';
+            }
+
+            cell.className = baseClass;
+
+            if (isPlayer) {
+              cell.innerHTML = `
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                <span class="leading-none mt-0.5">Tú</span>
+              `;
+            } else if (isSchool) {
+              cell.innerHTML = `
+                <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                <span class="mt-0.5">Escuela</span>
+              `;
+            } else if (isHome) {
+              cell.innerHTML = `
+                <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="mt-0.5">Casa</span>
+              `;
+            } else if (obs && obs.revealed) {
+              cell.innerHTML = `
+                <svg class="w-5 h-5 text-red-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                <span class="text-[9px] leading-tight text-center px-0.5">Cerrado</span>
+              `;
+            }
+
+            g2Grid.appendChild(cell);
+          }
+        }
+      }
+
+      function movePlayer(dir) {
+        if (game2Finished) return;
+
+        let nr = playerPos.r;
+        let nc = playerPos.c;
+        if (dir === 'up') nr--;
+        if (dir === 'down') nr++;
+        if (dir === 'left') nc--;
+        if (dir === 'right') nc++;
+
+        // Límites del mapa
+        if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) return;
+
+        // Comprobar si hay obstáculo oculto
+        const obs = obstacles.find(o => o.r === nr && o.c === nc);
+        if (obs) {
+          obs.revealed = true;
+          energy = Math.max(8, energy - 6);
+          g2StatusMsg.textContent = `${obs.label}. Tienes que buscar otro rodeo...`;
+          updateEnergyBar();
+          renderGame2();
+          return;
+        }
+
+        // Paso válido
+        playerPos = { r: nr, c: nc };
+        visitedCells.add(`${nr},${nc}`);
+        energy = Math.max(6, energy - 6.5);
+        g2StatusMsg.textContent = 'Avanzando con cautela...';
+
+        // Al llegar a la escuela (5,5)
+        if (nr === 5 && nc === 5) {
+          energy = 6; // Casi vacía al final del día
+          game2Finished = true;
+          g2StatusMsg.textContent = 'Atardecer.';
+          g2Controls.classList.add('hidden');
+          g2Result.classList.remove('hidden');
+          soundEngine.playChime(440, 0.05);
+        }
+
+        updateEnergyBar();
+        renderGame2();
+      }
+
+      function updateEnergyBar() {
+        const rounded = Math.round(energy);
+        g2EnergyBar.style.width = `${rounded}%`;
+        let timeOfDay = 'Mañana';
+        if (rounded < 65) timeOfDay = 'Mediodía';
+        if (rounded < 35) timeOfDay = 'Tarde';
+        if (rounded <= 12) timeOfDay = 'Anochecer';
+        g2EnergyLabel.textContent = `${rounded}% · ${timeOfDay}`;
+      }
+
+      function resetGame2() {
+        playerPos = { r: 0, c: 0 };
+        energy = 100;
+        game2Finished = false;
+        obstacles = JSON.parse(JSON.stringify(initialObstacles));
+        visitedCells = new Set(['0,0']);
+        g2Controls.classList.remove('hidden');
+        g2Result.classList.add('hidden');
+        g2StatusMsg.textContent = 'Usa las flechas del teclado o los botones inferiores para caminar.';
+        updateEnergyBar();
+        renderGame2();
+      }
+
+      document.querySelectorAll('.g2-dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => movePlayer(btn.getAttribute('data-dir')));
+      });
+
+      document.getElementById('g2-reset-btn').addEventListener('click', resetGame2);
+
+      // Teclado (flechas) cuando la sección del Juego 2 está visible en pantalla
+      window.addEventListener('keydown', (e) => {
+        const sec2 = document.getElementById('juego-2');
+        const rect = sec2.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3;
+        if (!isVisible) return;
+
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          if (e.key === 'ArrowUp') movePlayer('up');
+          if (e.key === 'ArrowDown') movePlayer('down');
+          if (e.key === 'ArrowLeft') movePlayer('left');
+          if (e.key === 'ArrowRight') movePlayer('right');
+        }
+      });
+
+      renderGame2();
+
+
+      /* -------------------------------------------------------------------
+         5. JUEGO 3: "RECONSTRUIR EL DIBUJO" (8 PIEZAS SVG)
+      -------------------------------------------------------------------- */
+      const puzzlePieces = document.querySelectorAll('.puzzle-piece');
+      const wordsLayer = document.getElementById('g3-words-layer');
+      const g3Count = document.getElementById('g3-count');
+      const g3CompleteMsg = document.getElementById('g3-complete-msg');
+      let restoredCount = 0;
+
+      const chimeScale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+
+      puzzlePieces.forEach((piece, idx) => {
+        piece.addEventListener('click', () => {
+          if (piece.classList.contains('restored')) return;
+
+          piece.classList.add('restored');
+          restoredCount++;
+          g3Count.textContent = `${restoredCount} / 8`;
+
+          // Nota musical ascendente suave
+          soundEngine.playChime(chimeScale[idx % chimeScale.length], 0.065);
+
+          // Añadir palabra manuscrita flotante sobre la pieza
+          const word = piece.getAttribute('data-word');
+          const x = piece.getAttribute('data-x');
+          const y = piece.getAttribute('data-y');
+
+          const textGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          textGroup.setAttribute('class', 'dream-label');
+
+          const bgPill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          const widthEst = word.length * 11 + 24;
+          bgPill.setAttribute('x', Number(x) - widthEst / 2);
+          bgPill.setAttribute('y', Number(y) - 18);
+          bgPill.setAttribute('width', widthEst);
+          bgPill.setAttribute('height', 26);
+          bgPill.setAttribute('rx', 13);
+          bgPill.setAttribute('fill', '#FFFDF9');
+          bgPill.setAttribute('fill-opacity', '0.92');
+          bgPill.setAttribute('stroke', '#D97736');
+          bgPill.setAttribute('stroke-width', '1.5');
+
+          const textEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          textEl.setAttribute('x', x);
+          textEl.setAttribute('y', y);
+          textEl.setAttribute('text-anchor', 'middle');
+          textEl.setAttribute('fill', '#B85E24');
+          textEl.setAttribute('font-family', 'Caveat, cursive');
+          textEl.setAttribute('font-size', '22');
+          textEl.setAttribute('font-weight', '700');
+          textEl.textContent = word;
+
+          textGroup.appendChild(bgPill);
+          textGroup.appendChild(textEl);
+          wordsLayer.appendChild(textGroup);
+
+          if (restoredCount === 8) {
+            setTimeout(() => {
+              g3CompleteMsg.classList.remove('hidden');
+              soundEngine.playChime(1046.50, 0.08);
+            }, 450);
+          }
+        });
+      });
+
+
+      /* -------------------------------------------------------------------
+         6. MURO DE LA ESPERANZA INTERACTIVO
+      -------------------------------------------------------------------- */
+      const initialWishes = [
+        { text: 'Que cada niña y niño encuentre pronto una ventana desde donde mirar el cielo sin miedo.', author: 'Lucía · Madrid' },
+        { text: 'Que nunca les falten lápices de colores ni manos amigas que les enseñen nuevas palabras.', author: 'Andrés · Lima' },
+        { text: 'Por un mundo donde las mochilas solo lleven libros, meriendas y juegos para el recreo.', author: 'Sofía · Bogotá' },
+        { text: 'Aunque hoy estén lejos de casa, sus sueños siguen siendo el futuro más valioso que tenemos.', author: 'Carlos · Buenos Aires' },
+        { text: 'Deseo que encuentren escuelas abiertas y abrazos que se sientan como un hogar.', author: 'Mariana · Ciudad de México' },
+        { text: 'Ningún niño debería tener que elegir qué recuerdo dejar atrás. Estamos con ustedes.', author: 'Javier · Santiago' }
+      ];
+
+      const hopeWall = document.getElementById('hope-wall');
+      const hopeForm = document.getElementById('hope-form');
+      const hopeInput = document.getElementById('hope-input');
+      const hopeAuthor = document.getElementById('hope-author');
+
+      function createWishCard(wish, isNew = false) {
+        const card = document.createElement('div');
+        card.className = `p-5 rounded-2xl bg-white border ${
+          isNew ? 'border-terracotta shadow-md ring-2 ring-terracotta/20' : 'border-stone-200 shadow-sm'
+        } flex flex-col justify-between space-y-4 transition-all`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <p class="font-hand text-2xl text-ink leading-snug">“${escapeHTML(wish.text)}”</p>
+            <!-- Grulla de papel origami SVG -->
+            <svg class="w-7 h-7 text-terracotta shrink-0 opacity-85" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <polygon points="16,4 6,18 16,15"/>
+              <polygon points="16,4 26,16 16,15"/>
+              <polygon points="6,18 16,26 16,15"/>
+              <polygon points="16,15 26,16 29,11"/>
+              <polygon points="6,18 2,13 9,15"/>
+            </svg>
+          </div>
+          <div class="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
+            <span>${escapeHTML(wish.author || 'Alguien que acompaña')}</span>
+            <span class="text-terracotta font-medium">${isNew ? 'Recién enviado' : 'Grulla de papel'}</span>
+          </div>
+        `;
+        return card;
+      }
+
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      initialWishes.forEach(w => hopeWall.appendChild(createWishCard(w, false)));
+
+      hopeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = hopeInput.value.trim();
+        if (!text) return;
+
+        const author = hopeAuthor.value.trim() || 'Visitante solidario';
+        const newCard = createWishCard({ text, author }, true);
+        hopeWall.prepend(newCard);
+
+        hopeInput.value = '';
+        hopeAuthor.value = '';
+        soundEngine.playChime(783.99, 0.06);
+      });
+
+    });
+  </script>
+</body>
+</html>
